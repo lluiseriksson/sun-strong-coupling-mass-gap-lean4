@@ -1,0 +1,1110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scale=0.88]{tgheros}
+\usepackage[scale=0.90]{tgcursor}
+\usepackage{microtype}
+\usepackage[a4paper,textwidth=151mm,textheight=233mm,centering,headheight=15pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage{booktabs,tikz,fancyhdr,titlesec}
+\usepackage[pdfencoding=auto,psdextra]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{086863}
+\definecolor{muted}{HTML}{4B6070}
+\definecolor{wash}{HTML}{EDF5F4}
+\definecolor{copper}{HTML}{A64320}
+\hypersetup{colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={A volume-uniform strong-coupling mass gap for SU(k) lattice Yang-Mills theory in Lean 4},
+ pdfauthor={Lluís Eriksson},pdfsubject={Wilson transfer on periodic spatial tori at fixed lattice spacing}}
+\linespread{1.055}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Lluís Eriksson}
+\fancyhead[R]{\small\sffamily\color{muted}Strong coupling on spatial tori}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\textcolor{sea}{\thesection}}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .4ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{2ex plus .5ex minus .3ex}{.85ex}
+\newtheoremstyle{result}{1.2ex plus .3ex}{1ex plus .3ex}{\normalfont}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\renewcommand{\qedsymbol}{\textcolor{sea}{\ensuremath{\square}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\pa}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\PO}{P_{\Omega}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\textsf{doi}\,\nolinkurl{#1}}}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{sea}\rule{\linewidth}{1.1pt}}\par
+\vspace{2mm}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont
+A volume-uniform strong-coupling mass gap\\
+for $\boldsymbol{\SU(k)}$ lattice Yang-Mills theory in Lean 4\par}
+\vspace{3mm}
+\noindent{\large Lluís Eriksson}\\[2pt]
+{\small Independent Researcher, Östersund, Sweden\;\textperiodcentered\;\texttt{editor@airr.science}}\\[1pt]
+{\footnotesize Verification package, Lean~4 oracle logs, and exact certificates (MIT, \texttt{v1.0.0}): \url{https://github.com/lluiseriksson/sun-strong-coupling-mass-gap-lean4}}\par
+\vspace{4mm}
+\noindent{\sffamily\bfseries\color{sea}Abstract}\enspace
+In $3+1$ dimensions the normalized Wilson transfer on a periodic spatial
+torus of side $N$ reduces the norm of every vector orthogonal to the
+vacuum by at least a factor of two per step for $0<\beta\le\frac14\log(393/392)$. The estimate holds for
+all $k,N\ge2$ with gauge group $\SU(k)$. We give the proof formalized in
+Lean~4. On a finite spatial graph, for $k\ge2$ and any $\beta>0$, the projected
+transfer has positive norm exactly when the graph contains a cycle. A swap between two
+independent copies of a finite path cancels every term that fails to
+connect its ends. Cauchy-Schwarz on the real physical Hilbert space then
+removes a volume factor from the covariance estimate. We describe the
+finite-volume Hamiltonian, the discrete transfer in a subsequential
+thermodynamic limit, and the separate equivariant Peter-Weyl formalization.
+All mass bounds are in lattice units at fixed spacing.
+
+\section{The uniform estimate}
+The transfer of interest advances one unit of Euclidean time. Space is
+periodic, time is open, and both ends of a finite time interval carry the
+positive vacuum wave function. We write $T$ for the transfer divided by
+its vacuum eigenvalue, $\Omega$ for its unit vacuum, and
+$\PO v=\pa{\Omega}{v}\Omega$. Section~\ref{sec:graph} constructs these objects.
+
+\begin{thm}[Periodic spatial tori]\label{th:main}
+Let $k\ge2$ and $0<\beta\le\beta_*:=\frac14\log(393/392)$.
+For every $N\ge2$, on the physical real Hilbert space of the Wilson system
+on $(\Z/N\Z)^3$ with group $\SU(k)$, the positive self-adjoint transfer
+has fixed space $\R\Omega$ and satisfies
+\begin{equation}\label{eq:main}
+ 0<\norm{T-\PO}\le\half,\qquad
+ \norm{T^n-\PO}\le 2^{-n}\quad(n\in\N),\qquad
+ \spec_{\R} T\subseteq\{1\}\cup[0,\half].
+\end{equation}
+\end{thm}
+Here $\N$ includes zero. With $m_N=-\log\norm{T-\PO}$ the estimate
+gives $m_N\ge\log 2$. Strict positivity ensures $m_N$ is finite for each
+volume. It supplies no common upper bound on $m_N$. The proof in
+Section~\ref{sec:torus} needs no assumed clustering estimate or density
+of a distinguished family of Wilson loops.
+
+\lead{Historical scope.}
+The strong-coupling lattice mass gap is classical. Wilson introduced
+the lattice formulation~\cite{Wilson}, and Lüscher constructed a strictly
+positive physical transfer matrix~\cite{Luscher}.
+Osterwalder and Seiler (1978)~\cite{Seiler} established physical positivity
+and the positive self-adjoint transfer framework, proved existence and
+analyticity of the strong-coupling infinite-volume limit, and obtained
+Wilson's confinement bound. Their strong-coupling analysis is the
+historical foundation for the lattice mass gap considered here. Our
+contribution is a machine-checked proof with an explicit sufficient
+window, an operator estimate on the completed space and a graph criterion
+for nontrivial fluctuations. We make no priority claim for the physical
+phenomenon. Weak coupling and the continuum limit remain open here.
+The Clay Millennium Problem on $\R^4$ remains open~\cite{Clay}.
+
+\section{A spatial graph and its vacuum}\label{sec:graph}
+Let $G$ have finite sets $V,E,F$ of vertices, stored edges and faces.
+An edge $e$ goes from $s(e)$ to $t(e)$. A face $p$ specifies a base
+vertex and a closed word in edges with signs. An edge read against its
+orientation contributes the inverse link. The ordered product around the
+word is $U_p(x)$. This convention allows loops, parallel edges, repeated
+traversals and disconnected graphs. The list of faces may be empty.
+
+Set $K_0=\SU(k)$, $X=K_0^E$, and let $\mu$ be product probability Haar
+measure. The gauge group $\GG=K_0^V$ acts by
+\[
+ (a\cdot x)_e=a_{s(e)}x_e a_{t(e)}^{-1}.
+\]
+In a walk the interior factors telescope. Consequently a closed holonomy
+transforms by conjugation at its base. Left and right invariance of Haar
+measure give invariance of $\mu$. Define
+\[
+ \mathcal M=C(X,\R)^{\GG},\qquad
+ \HH_G=\overline{\{[f]:f\in\mathcal M\}}^{\,L^2(X,\mu;\R)} .
+\]
+Here $[f]$ denotes the class of $f$. Every nonempty open subset has positive
+measure, so equality of continuous representatives in $L^2$ implies
+pointwise equality. This fact will detect a single fluctuating loop.
+
+\subsection{The transfer kernel}
+Use the positive-sign Wilson weight with normalized trace
+$h(g)=\operatorname{Re}\Tr(g)/k$. Unitarity gives $|h|\le1$ and
+$h(g^{-1})=h(g)$. For $\beta\ge0$ put
+\begin{align}
+ V_F(x)&=\sum_{p\in F}h(U_p(x)),&
+ D(x)&=\exp\bigl(\tfrac\beta2 V_F(x)\bigr),\notag\\
+ A(x,y)&=\exp\Bigl(\beta\sum_{e\in E}h(x_e y_e^{-1})\Bigr),&
+ K(x,y)&=D(x)A(x,y)D(y).\label{eq:kernel}
+\end{align}
+We also denote by $K$ the integral operator with measure $\mu$.
+Its continuous symmetric kernel is invariant under the same gauge on
+both arguments. Thus $K$ preserves $\mathcal M$ by change of variables
+and acts on $\HH_G$ by continuity. Indeed the kernel supremum bounds its
+$L^2$ operator norm since $\mu$ has mass one. The two half weights in
+\eqref{eq:kernel} give one full spatial action at every interior slice.
+
+\subsection{Construction by normalized iteration}
+The normalization is by a single scalar. To see its existence, take
+$0<a\le K(x,y)\le b$ on the compact square, for example
+$a,b=\exp(\mp\beta(|E|+|F|))$ in increasing order. For $g>0$ continuous
+and $l g\le f\le u g$, set $c=\int f\,d\mu/\int g\,d\mu$.
+Applying $K$ to $f-lg$ and $ug-f$, then using $Kg\le b\int g\,d\mu$,
+gives
+\begin{equation}\label{eq:ratio}
+ l+\frac ab(c-l)\ \le\ \frac{Kf}{Kg}\ \le\ u-\frac ab(u-c).
+\end{equation}
+The new interval lies inside the old one and has width
+$(1-a/b)(u-l)$. For $f_j=K^j\id$ the ratios $f_{j+1}/f_j$ therefore
+lie in intervals of width $(b-a)(1-a/b)^j$ and lower endpoint at least $a$.
+
+Fix the identity field $o$ and set $g_j=f_j/f_j(o)$. Comparison with
+the integral of $f_{j-1}$ gives $a/b\le g_j\le b/a$, also true for $j=0$.
+Dividing the ratio at $x$ by that at $o$ yields
+\[
+ \norm{g_{j+1}-g_j}_\infty
+ \le \frac{b}{a^2}(b-a)(1-a/b)^j.
+\]
+The uniform limit $g$ is strictly positive and belongs to the closed
+invariant subspace $\mathcal M$ of $C(X,\R)$. Passing to the limit in
+$Kg_j=(Kg_j)(o)g_{j+1}$ gives $Kg=\lambda g$ with
+$\lambda=(Kg)(o)>0$. We use
+\begin{equation}\label{eq:vac}
+ \psi=g/\norm{g}_2,\qquad \Omega=[\psi],\qquad
+ T=\lambda^{-1}K\big|_{\HH_G},\qquad S=T-\PO .
+\end{equation}
+In particular $T\Omega=\Omega$ and $T\PO=\PO T=\PO$.
+The normalizing scalar need not equal each individual row mass. When
+$D$ varies, its minimum and maximum occur at fields with distinct row
+masses. Indeed $\int A(x,y)\,d\mu(y)$ is constant by Haar invariance,
+and the positive weighted average of $D(y)$ lies strictly between
+its extrema by full support. Thus a constant vacuum would be impossible.
+
+\section{Positivity, fixed volume and topology}\label{sec:fixed}
+Three issues arise separately. The kernel is pointwise positive. The
+quadratic form must be positive even on the completion. Finally the
+vacuum complement can be zero. We treat the latter two issues explicitly.
+
+\begin{lem}[Strict quadratic positivity]\label{th:strict}
+For every finite $G$, $k\ge1$, $\beta>0$ and $0\ne v\in\HH_G$,
+$\pa{v}{Tv}>0$.
+\end{lem}
+\begin{proof}
+Let $\phi_i$ run over the real and imaginary parts of the matrix
+entries of the stored links, and set $\tau=\beta/k$. Since
+$y_e^{-1}=y_e^*$, the kinetic kernel is
+\[
+ A(x,y)=\exp\Bigl(\tau\sum_i\phi_i(x)\phi_i(y)\Bigr).
+\]
+Expand the exponential uniformly on $X^2$. The term of degree $j$
+in the quadratic form on $[f]$ is a sum over ordered $j$-tuples of
+squares of the moments of $Df$, each with coefficient
+$\tau^j/(\lambda j!)$. In particular for any one monomial
+$M=\phi_{i_1}\cdots\phi_{i_j}$, including $M=1$ for $j=0$,
+\begin{equation}\label{eq:moment}
+ \frac{\tau^j}{\lambda j!}\,\big|\pa{v}{[DM]}_{L^2}\big|^2
+ \le \pa{v}{Tv}.
+\end{equation}
+The computation proves this for $v=[f]$ with $f\in\mathcal M$.
+Continuity extends each inequality to $\HH_G$. The vector $[DM]$
+may lie in the ambient $L^2$ only, which is why the left pairing is
+taken there. If the right side were zero, $v$ would be orthogonal
+to $D$ times the algebra generated by the coordinates. This unital real
+algebra separates points. Stone-Weierstrass and continuity of multiplication
+by $D$ give orthogonality to every $[Du]$ with $u$ continuous. Taking
+$u=f/D$ and using density gives $v=0$.
+\end{proof}
+
+\lead{The transfer package.}
+Write $\mathsf{Gap}(T,\Omega,q)$ for the Lean proposition
+\code{TransferGap}. It includes symmetry, $\norm{\Omega}=1$, $T\Omega=\Omega$,
+self-adjointness, nonnegative quadratic form, $\norm{S}\le q<1$, and
+\begin{equation}\label{eq:package}
+ \begin{gathered}
+ \norm{T^n-\PO}\le q^n\quad(n\ge0),\qquad
+ 1\in\spec_\R T\subseteq\{1\}\cup[0,q],\\
+ Tv=v\quad\Longleftrightarrow\quad v=\pa{\Omega}{v}\Omega .
+ \end{gathered}
+\end{equation}
+Once the one-step bound holds, these conclusions follow by splitting
+off the fixed line. On $\Omega^\perp$ the positive restriction has spectrum
+in $[0,q]$. For $n\ge1$ we have $T^n-\PO=S^n$. At $n=0$ the difference
+is the orthogonal projection $I-\PO$, of norm at most one.
+
+\begin{prop}[Fixed graph]\label{th:fixed}
+For $k\ge1$ and $\beta>0$, every finite spatial graph satisfies
+$\mathsf{Gap}(T,\Omega,1-\exp(-2|E|\beta))$.
+\end{prop}
+\begin{proof}
+Write $a_0=e^{-|E|\beta}$, $b_0=e^{|E|\beta}$, and $q=1-a_0/b_0$.
+These bounds concern $A$ alone. The remainder kernel
+\[
+ R(x,y)=\lambda^{-1}D(x)\big(A(x,y)-a_0\big)D(y)
+\]
+satisfies $0\le R\le q K/\lambda$ pointwise, hence $R\psi\le q\psi$.
+Weighted Cauchy-Schwarz gives
+\[
+ |Rf(x)|^2\le (R\psi)(x)
+ \int R(x,y)\,|f(y)|^2/\psi(y)\,d\mu(y).
+\]
+Integration, symmetry and a second use of $R\psi\le q\psi$ yield
+$\norm{Rf}_2\le q\norm f_2$. On $\HH_G$ the subtracted operator is
+$(a_0/\lambda)\pa{[D]}{\cdot}[D]$.
+
+For $v\perp\Omega$ choose $c=\pa{[D]}{v}/\pa{[D]}{\Omega}$, with positive
+denominator. The subtracted operator vanishes on $v-c\Omega$.
+Since $Tv\perp\Omega$,
+\[
+ \norm{Tv}^2+c^2=\norm{R(v-c\Omega)}^2
+ \le q^2(\norm v^2+c^2).
+\]
+Thus $\norm{Tv}\le q\norm v$, and projection gives $\norm S\le q$.
+Lemma~\ref{th:strict} and \eqref{eq:package} complete the proof.
+\end{proof}
+
+\subsection{When is there a fluctuation?}
+The predicate \code{G.HasCycle} means that some edge $e$ admits a
+walk from $t(e)$ back to $s(e)$ avoiding the edge label $e$ in either
+orientation. A loop admits the empty return walk. Distinct parallel
+edges can form a cycle of length two. The predicate does not refer to $F$.
+
+\begin{thm}[Cycle criterion]\label{th:cycle}
+For $k\ge2$ and $\beta>0$,
+\[
+ 0<\norm{T-\PO}\quad\Longleftrightarrow\quad \code{G.HasCycle}.
+\]
+\end{thm}
+\begin{proof}
+Given a witness $(e,w)$, let $f$ be the normalized real trace along
+$e$ followed by $w$. It belongs to $\mathcal M$. Its value is one at
+the identity field. Replacing just $x_e$ by
+$\operatorname{diag}(-1,-1,1,\ldots,1)$ lowers the trace since $w$ misses
+$e$. Thus $[\psi f]$ cannot be a multiple of $\Omega$, by full Haar
+support and $\psi>0$. Centering gives $v=(I-\PO)[\psi f]\ne0$.
+Now $\pa v{Sv}=\pa v{Tv}>0$ by Lemma~\ref{th:strict}.
+
+Conversely, suppose no such witness exists. To fix a link $e$, take
+the vertices reachable from $t(e)$ without $e$. This set omits $s(e)$.
+Apply the constant gauge equal to the current value of $x_e$ throughout
+that set and the identity elsewhere. The transformed link is one.
+Every other edge has both ends on the same side of the cut, so all
+previously fixed links remain one. Finite induction gauges every field
+to the identity, even with multiple components. All tests in $\mathcal M$
+are constant. Their closure is the vacuum line and $T=\PO$.
+\end{proof}
+
+The assumptions on $k$ and $\beta$ matter. For $k=1$ there is a single
+field. At $\beta=0$ the kernel is constant, even on a cyclic graph.
+The upper bound from Proposition~\ref{th:fixed} tends to one as $|E|$
+grows at fixed positive coupling. We next obtain a bound in which only
+local incidence affects the rate.
+
+\section{From shared time links to a covariance}\label{sec:path}
+For an interval of $n$ steps take spatial fields $x_0,\ldots,x_n$ and
+vertex frames $a_0,\ldots,a_{n-1}$ with independent probability Haar
+reference measures. In a layer $(x,a,y)$ the temporal plaquette based
+at $s(e)$ has ordered product
+\begin{equation}\label{eq:frame}
+ x_e a_{t(e)}y_e^{-1}a_{s(e)}^{-1}
+ =x_e\bigl((a\cdot y)_e\bigr)^{-1}.
+\end{equation}
+All plaquettes meeting a vertex use its same temporal link. The
+layer weight is $K(x,a\cdot y)$, since $D(a\cdot y)=D(y)$.
+The framed Wilson probability $\nu_n$ has density
+\begin{equation}\label{eq:path}
+ Z_n^{-1}\psi(x_0)\psi(x_n)
+ \prod_{i=0}^{n-1} K(x_i,a_i\cdot x_{i+1}).
+\end{equation}
+No endpoints are identified. In particular this is a vacuum expectation,
+with a different boundary condition from the trace of a transfer power.
+
+\begin{prop}[Wilson path identity]\label{th:path}
+For $f,g\in\mathcal M$ put $v_f=[\psi f]$. For every $n\ge0$,
+\begin{equation}\label{eq:pair}
+ \EE_{\nu_n}[f(x_0)g(x_n)]=\pa{v_f}{T^n v_g}.
+\end{equation}
+\end{prop}
+\begin{proof}
+For $u\in\mathcal M$ and a fixed frame $a$ the Haar substitution
+$y'=a\cdot y$ gives
+\[
+ \int K(x,a\cdot y)u(y)\,d\mu(y)=(Ku)(x).
+\]
+Start with $u=\psi g$, integrate the last layer, and iterate. Each
+resulting function is invariant, so each frame integral contributes one.
+The numerator of \eqref{eq:pair} is
+$\pa{v_f}{K^n v_g}$. With $f=g=1$ it equals $Z_n=\lambda^n$ by
+\eqref{eq:vac}. Dividing proves the claim, including the empty product at
+$n=0$.
+\end{proof}
+
+Taking one insertion to be one shows both marginal means of $f$ equal
+$\pa{\Omega}{v_f}$. Hence the connected correlation is
+\begin{equation}\label{eq:cov}
+ C_f(n):=\Cov_{\nu_n}(f(x_0),f(x_n))
+ =\pa{v_f}{T^n v_f}-\pa{\Omega}{v_f}^2 .
+\end{equation}
+The vectors $v_f$ form a dense family. Indeed $\psi$ is continuous,
+invariant and bounded away from zero at each fixed volume. For every
+$g\in\mathcal M$, $g/\psi\in\mathcal M$ and $v_{g/\psi}=[g]$. We will
+never need to bound the norm of division by $\psi$ uniformly in $G$.
+
+\lead{Removing the frames for this calculation.}
+The same integration proof gives \eqref{eq:pair} for the probability
+on $X^{n+1}$ with density
+\begin{equation}\label{eq:chain}
+ \rho(x)=\lambda^{-n}\psi(x_0)\psi(x_n)
+ \prod_{i=0}^{n-1}K(x_i,x_{i+1})
+\end{equation}
+relative to $d\mu^{n+1}$. Thus the endpoint covariance can be computed
+in temporal gauge. This equality concerns invariant insertions. We keep
+the framed law when dealing with general observables of temporal links
+in Section~\ref{sec:limit}.
+
+\section{The two-copy expansion}\label{sec:swap}
+Take independent chains $x,y$ of density \eqref{eq:chain}. The function
+\[
+ F_f(x,y)=\bigl(f(x_0)-f(y_0)\bigr)f(x_n)
+\]
+has expectation $C_f(n)$ and absolute value at most
+$2\norm f_\infty^2$. There is no factor of one half in this asymmetric
+identity. A connection estimate for a doubled field has precedents in
+random-cluster inequalities, for example Gandolfi~\cite{Gandolfi}.
+Here the variables swapped are individual compact-group links.
+
+\subsection{Local scores and nonnegative activities}
+Use the disjoint set $J=E\sqcup F$ of spatial labels. For each label
+define a scope $A_j\subseteq E$ and score $s_j$ by
+\begin{align*}
+ A_e&=\{e\},&
+ s_e(x,x')&=h(x_e(x'_e)^{-1}),\\
+ A_p&=\supp(p),&
+ s_p(x,x')&=\tfrac12\bigl(h(U_p(x))+h(U_p(x'))\bigr).
+\end{align*}
+The support contains each distinct stored edge in the word once,
+regardless of sign or multiplicity. Distinct listed faces remain distinct
+labels. Every score lies in $[-1,1]$ and $K(x,x')=\prod_{j\in J}
+\exp(\beta s_j(x,x'))$.
+
+A site is a pair $(i,e)$, $0\le i\le n$. A bond $a=(i,j)$, $0\le i<n$,
+has support $B_a=\{i,i+1\}\times A_j$. Write $\mathcal A$ for the
+bond set and $s_a(x)=s_j(x_i,x_{i+1})$. The doubled activity
+\begin{equation}\label{eq:act}
+ u_a(x,y)=\exp\{\beta(2+s_a(x)+s_a(y))\}-1
+ \quad\text{satisfies}\quad 0\le u_a\le\delta:=e^{4\beta}-1.
+\end{equation}
+The shift by two makes the lower bound zero. It also extracts a
+constant from each bond, which must be retained for normalization.
+With $d\eta=d\mu^{n+1}(x)\,d\mu^{n+1}(y)$, set
+\begin{align}
+ W(x,y)&=\lambda^{-2n}e^{-2\beta|\mathcal A|}
+          \psi(x_0)\psi(x_n)\psi(y_0)\psi(y_n),\notag\\
+ \rho(x)\rho(y)&=W(x,y)\prod_{a\in\mathcal A}(1+u_a)
+               =W(x,y)\sum_{B\subseteq\mathcal A}u_B,
+ \qquad u_B=\prod_{a\in B}u_a.\label{eq:double}
+\end{align}
+All sums are finite. In particular $\int W\prod_a(1+u_a)\,d\eta=1$.
+This normalization will remain intact when bounding the connected terms.
+
+\subsection{Reachability and cancellation}
+Fix the active subset $B$. Mark every site at time zero. Whenever a
+support $B_a$ for $a\in B$ meets the marked set, mark all of $B_a$.
+Let $R_B$ denote the least set closed under this rule. This is
+undirected connectivity and may include steps going backwards in time.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1.36cm,y=.61cm,font=\sffamily\footnotesize]
+\foreach \offset/\titletext in {0/Disconnected,5.25/Connected}{
+\begin{scope}[xshift=\offset cm]
+\node[anchor=west,text=ink,font=\sffamily\bfseries\small] at (-.43,3.8) {\titletext};
+\foreach \j in {1,2,3}{
+ \node[text=muted] at (-.38,4-\j) {$e_{\j}$};
+ \draw[black!14] (0,4-\j) to (3,4-\j);
+}
+\foreach \i in {0,1,2,3}{
+ \node[text=muted] at (\i,.28) {$\i$};
+ \draw[black!14] (\i,1) to (\i,3);
+}
+\filldraw[fill=wash,draw=sea,rounded corners=3pt,line width=.9pt]
+ (.9,1.8) rectangle (2.1,3.2);
+\draw[sea,line width=1.5pt] (0,3) to (1,3);
+\draw[muted,line width=1.5pt] (2,1) to (3,1);
+\foreach \i in {0,1,2,3}{
+ \foreach \j in {1,2,3}{\fill[muted] (\i,\j) circle (2.1pt);}}
+\foreach \i/\j in {0/3,0/2,0/1,1/3,1/2,2/2,2/3}{\fill[sea] (\i,\j) circle (2.65pt);}
+\end{scope}}
+\begin{scope}[xshift=5.25cm]
+ \draw[copper,line width=1.5pt] (2,2) to (3,2);
+ \fill[copper] (3,2) circle (2.65pt);
+ \node[copper,above] at (2.58,2.1) {$a$};
+\end{scope}
+\end{tikzpicture}
+\caption{Time runs from left to right. Green sites are reachable from
+time zero. The rectangle is one active face bond on two parallel links.
+The gray bond alone cannot carry the connection to time three.
+On the right the added bond $a$ reaches the orange site. Erasing it
+leaves its time-two predecessor reachable.}\label{fig:swap}
+\end{figure}
+
+\begin{lem}[Cluster swap]\label{th:swap}
+If $R_B$ contains no site at time $n$, then
+$\int W u_B F_f\,d\eta=0$.
+\end{lem}
+\begin{proof}
+Exchange $x_{i,e}$ and $y_{i,e}$ exactly at sites in $R_B$. For fixed
+$B$ this involution is a permutation of identical Haar factors independent
+of the fields. Each active support lies wholly inside $R_B$ or misses it.
+The scores of each active label are therefore exchanged or unchanged,
+and $u_B$ is invariant. All initial links are exchanged and all final
+links remain in place. Hence $W$ is unchanged even if $\psi$ depends on
+every spatial link, whereas $F_f$ changes sign. Measure preservation
+forces the integral to vanish.
+\end{proof}
+For a graph with no edges all insertions are constant and the covariance
+is zero. With at least one edge and $n=0$, a final site is always marked,
+so cancellation discards no terms.
+
+\section{Peeling an active bond}\label{sec:peel}
+We first work pointwise in the two fields. For a site $x$ write $t(x)$
+for its time and $I(x)=\{a:x\in B_a\}$ for its incident bonds. In this
+section $x$ and $y$ denote sites. For nonnegative activities $u_a\le\delta$
+write
+\[
+ Q(x)=\sum_{B\subseteq\mathcal A}\id_{\{x\in R_B\}}u_B,
+ \qquad Z=\prod_{a\in\mathcal A}(1+u_a).
+\]
+The quantity $Z$ depends on the fields. It is distinct from the path
+partition function $Z_n$.
+
+\begin{lem}[Connection bound]\label{th:connection}
+Suppose times on each support differ by at most one, and
+$\sum_{a\in I(x)}|B_a|\le D_0$ at every site, with $D_0\ge0$.
+For any integer $0\le j\le t(x)$,
+\begin{equation}\label{eq:connection}
+ Q(x)\le(D_0\delta)^j Z .
+\end{equation}
+\end{lem}
+\begin{proof}
+If $x\in R_B$ has positive time, trace a witnessing chain to its last
+bond $a$. The chain up to the first use of that same bond reaches a site
+$y\in B_a$ without using $a$. Thus $x\in B_a$ and
+$y\in R_{B\setminus\{a\}}$. This first-use argument also handles a
+witness that reuses a bond. For fixed $a$, deletion is injective on
+subsets containing $a$, since reinsertion recovers the subset.
+Nonnegativity and $u_a\le\delta$ give
+\begin{align}
+ Q(x)&\le\sum_{a\in I(x)}\sum_{y\in B_a}
+ \sum_{B\ni a}\delta\,\id_{\{y\in R_{B\setminus\{a\}}\}}\,u_{B\setminus\{a\}}
+ \notag\\
+ &\le\delta\sum_{a\in I(x)}\sum_{y\in B_a}Q(y).\label{eq:charge}
+\end{align}
+Only the inner deletion map must be injective. Different witnesses
+may contribute to the upper bound. For $j=0$ the full expansion gives
+$Q(x)\le Z$. If $t(x)\ge j+1$ then every $y$ in \eqref{eq:charge} has
+$t(y)\ge j$. Applying the induction hypothesis there and counting the
+terms with multiplicity gives $\delta D_0(D_0\delta)^jZ$.
+\end{proof}
+
+\lead{From spatial to temporal incidence.}
+Define the load of an edge by
+\begin{equation}\label{eq:load}
+ \ell(e)=\sum_{j:\,e\in A_j}|A_j|
+ =1+\sum_{p:\,e\in\supp(p)}|\supp(p)|.
+\end{equation}
+At most two time steps touch $(i,e)$. For each of them a spatial
+scope $A_j$ contributes $2|A_j|$ sites. Thus $\ell(e)\le L$ implies
+$D_0=4L$ is admissible. In particular $D_0$ counts sites with multiplicity
+over incident bonds, even when supports overlap.
+
+\begin{prop}[Endpoint clustering]\label{th:cluster}
+Let $\beta\ge0$ and $\ell(e)\le L$ for every edge.
+With $r_L=4L(e^{4\beta}-1)$, for every $f\in\mathcal M$ and $n\ge0$,
+\begin{equation}\label{eq:bound}
+ |C_f(n)|\le 2\norm f_\infty^2 |E|\,r_L^n .
+\end{equation}
+\end{prop}
+\begin{proof}
+Expand \eqref{eq:double} in the integral of $F_f$.
+Lemma~\ref{th:swap} removes the terms with no reached final site.
+Take absolute values only after this cancellation. The remaining
+sum of $u_B$ is at most $\sum_{e\in E}Q((n,e))$, pointwise. By
+Lemma~\ref{th:connection} it is bounded by $|E|\,r_L^n Z$. Multiplication
+by $2\norm f_\infty^2 W$ and integration prove \eqref{eq:bound}, because
+$\int WZ\,d\eta=1$.
+\end{proof}
+In particular the argument does not factorize the plaquette variables.
+All use of independence was at the level of the reference Haar links
+and the two full copies. The factor $|E|$ reflects the entire final slice.
+
+\section{Removing the volume factor}\label{sec:cs}
+A bound on a dense set with a large, test-dependent coefficient is
+insufficient for a direct supremum over unit vectors. Symmetry allows
+a different order of operations. First take a supremum over powers
+on a single orbit. Only after eliminating its coefficient do we pass
+to the whole space.
+
+\begin{lem}[Even-time decay]\label{th:even}
+Let $T$ be a bounded symmetric operator on a real Hilbert space with
+fixed unit vector $\Omega$. Suppose the real span of $\{v_\alpha\}$ is
+dense and $r>0$. Assume for every $\alpha$ there is $C_\alpha$ such
+that for all sufficiently large $j$,
+\[
+ \big|\pa{v_\alpha}{T^{2j}v_\alpha}-\pa{\Omega}{v_\alpha}^2\big|
+ \le C_\alpha r^{2j}.
+\]
+Then $\norm{T-\PO}\le r$.
+\end{lem}
+\begin{proof}
+For $S=T-\PO$ and $j\ge1$ symmetry gives
+\begin{equation}\label{eq:even}
+ \pa v{T^{2j}v}-\pa\Omega v^2=\pa v{S^{2j}v}=\norm{S^jv}^2.
+\end{equation}
+The first equality need not hold at $j=0$. Define
+$u_j(v)=\norm{S^jv}/r^j$ for all $j\ge0$. The hypothesis bounds the
+tail of each tested orbit, and its finite initial segment is bounded.
+Vectors with bounded $u_j$ form a real subspace by the triangle inequality
+and homogeneity. It therefore contains the tested span.
+
+Fix such a vector $v$ and write $M=\sup_{j\ge0}u_j(v)<\infty$.
+By Cauchy-Schwarz, now also at $j=0$,
+\begin{equation}\label{eq:cs}
+ u_j(v)^2=\frac{\pa v{S^{2j}v}}{r^{2j}}
+ \le \norm v\,u_{2j}(v)\le\norm v\,M.
+\end{equation}
+Taking the supremum yields $M^2\le\norm v\,M$ and hence
+$M\le\norm v$, also when $M=0$. The case $j=1$ gives
+$\norm{Sv}\le r\norm v$ on the tested span. This inequality defines
+a closed set of vectors, so density proves it everywhere.
+\end{proof}
+
+\begin{thm}[Local load bound]\label{th:strong}
+For $k\ge1$, $L>0$ an integer, $\ell(e)\le L$ on a finite graph and
+$\beta>0$ with $r_L<1$, one has $\mathsf{Gap}(T,\Omega,r_L)$.
+\end{thm}
+\begin{proof}
+Apply Lemma~\ref{th:even} to $v_f=[\psi f]$ using the density proved
+after \eqref{eq:cov}. The identity \eqref{eq:cov} and
+Proposition~\ref{th:cluster} give the required estimate with
+$C_\alpha=2\norm f_\infty^2|E|$ for $\alpha=f$ and $r=r_L>0$.
+Use Lemma~\ref{th:strict} and \eqref{eq:package}.
+\end{proof}
+The time $2j$ in \eqref{eq:even} supplies precisely the square of the
+rate at time $j$. Neither a square-root loss in the final rate nor a
+bound uniform in the size of the test is needed. The reasoning works
+separately on different Hilbert spaces at different volumes.
+
+\section{Application to the periodic spatial lattice}\label{sec:torus}
+For spatial dimension $d\ge2$ let $V=(\Z/N\Z)^d$. Denote the unit
+vectors by $b_i$. A stored link $(x,i)$ runs from $x$ to $x+b_i$.
+There are $dN^d$ such links. At side two the link based at $x+b_i$
+is a second independent link with the opposite endpoints. It must not
+be collapsed with the inverse traversal of $(x,i)$.
+For $i<j$ take the face at $z$ with product
+\begin{equation}\label{eq:torus}
+ x_{(z,i)}\, x_{(z+b_i,j)}\, x_{(z+b_j,i)}^{-1}\, x_{(z,j)}^{-1}
+ \qquad(z\in V),
+\end{equation}
+where $z$ labels the base site and $x$ is the field. This agrees with
+the positive-edge plaquette holonomy in the lattice library. Summing
+$h$ gives its Wilson action in our sign convention.
+
+\begin{lem}[Torus load]\label{th:load}
+Every stored link of the periodic spatial graph satisfies
+$\ell(e)\le1+16d$.
+\end{lem}
+\begin{proof}
+Fix one of the four positions of a link in \eqref{eq:torus}. The given
+link determines one direction. For each choice of the other direction
+there is at most one base site, by injectivity of translation on the
+torus. At most $d$ choices per position suffice, so at most $4d$
+faces contain the link. Since each has support of size at most four,
+\eqref{eq:load} gives $1+(4d)4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+For $d=3$ take $L=49$. The sufficient half-rate window for any positive
+load bound is
+\begin{equation}\label{eq:window}
+ w(L)=\frac14\log\!\left(1+\frac{1}{8L}\right),\qquad
+ 0<\beta\le w(L)\quad\Longrightarrow\quad
+ 0<r_L\le 4L\,\frac{1}{8L}=\half.
+\end{equation}
+In particular $w(49)=\frac14\log(393/392)$. Lemma~\ref{th:load} and
+Theorem~\ref{th:strong} give the upper bound, so \eqref{eq:package}
+applies with $q=1/2$. In any coordinate square the first forward
+edge has direction $i$ and cannot occur again. The only other edge
+in that direction is based at $z+b_j\ne z$ since $N\ge2$. The
+remaining three steps witness a return walk. Theorem~\ref{th:cycle}
+gives the strict lower bound.
+\end{proof}
+
+\lead{How conservative is the incidence count?}
+On the side-two three-torus there are 24 stored links and 24 faces.
+Direct enumeration gives four incident faces per link, each of size
+four, hence load 17. The value 49 used in \eqref{eq:window} bounds
+the load. It is not its exact value. The estimate sacrifices sharpness
+to use a single through-edge bound across sizes. The distinction can
+also be seen by comparing the two open spatial graphs below with a
+periodic slice. In the last column $q_G$ is the fixed-graph rate from
+Proposition~\ref{th:fixed}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Spatial graph & $|V|$ & $|E|$ & $|F|$ & $\max_e\ell(e)$ & $q_G$\\
+\midrule
+Two-square ladder & 6 & 7 & 2 & 9 & $1-e^{-14\beta}$\\
+Open cube & 8 & 12 & 6 & 9 & $1-e^{-24\beta}$\\
+Periodic side two & 8 & 24 & 24 & 17 & $1-e^{-48\beta}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Continuous time at finite spatial volume}\label{sec:os}
+The finite-volume Osterwalder-Schrader (OS) construction~\cite{Schrader} starts from the
+very same one-step operator. We record the conclusions needed to interpret
+the lattice mass. We distinguish the integer-time path identity from the
+interpolation in the time parameter.
+
+\begin{thm}[Finite-volume OS system]\label{th:os}
+Under the hypotheses of Theorem~\ref{th:main} the real physical space is
+infinite dimensional. The associated complex spatial OS system has
+translation kernel $N\Z^3$, unit vacuum $\Omega$ and nonnegative
+self-adjoint Hamiltonian $H$ unbounded above on a proper dense domain.
+Its Euclidean semigroup $T_{\rm E}$ satisfies
+\begin{align}
+ \norm{T_{\rm E}(s)-\PO}&\le e^{-s\log 2} &&(s\ge0),\label{eq:semigroup}\\
+ \operatorname{Re}\pa v{Hv}&\ge(\log 2)\norm v^2
+       &&(v\in\Dom H,\ v\perp\Omega).\label{eq:ham}
+\end{align}
+\end{thm}
+
+\begin{proof}
+Split the real space into the vacuum line and its orthogonal complement.
+Complexify the two pieces. Let $Q$ be the complexified restriction of $T$
+to the complement. It is positive, injective by Lemma~\ref{th:strict},
+and has norm at most $1/2$ by applying the real bound to both components.
+It has dense range since $(\operatorname{ran} Q)^\perp=\ker Q$.
+The time action fixes the vacuum and acts by $Q^s$ on the complement
+with $Q^0=I$. Continuous functional calculus gives the semigroup law
+and \eqref{eq:semigroup}. At zero, $Q^{1+s}\to Q$ in norm by uniform
+convergence of the scalar functions on $[0,1/2]$. Thus $Q^s\to I$
+strongly on the range and then everywhere by contractivity. This
+argument permits zero in the spectrum of $Q$.
+
+Define $H$ by the strong right derivative $T_{\rm E}'(0+)v=-Hv$.
+Positive-time smoothing puts $T_{\rm E}(s)y$ in its domain for $s>0$,
+so this domain is dense. Indeed $x^s\log x$ extends continuously at
+zero for $s>0$, giving the positive-time derivative by functional calculus.
+Symmetry follows by differentiating the inner product identity.
+If $H^*v=w$, testing the adjoint relation against $T_{\rm E}(s)y$
+gives $T_{\rm E}'(s)v=-T_{\rm E}(s)w$. Strong continuity at zero
+therefore gives the right derivative $-w$ there. This proves equality
+of the domains and self-adjointness. Contractivity gives nonnegativity.
+For $v\perp\Omega$ in the domain, subtract
+$\operatorname{Re}\pa v{T_{\rm E}(s)v}\le e^{-s\log 2}\norm v^2$
+from $\norm v^2$, divide by $s>0$ and take $s\downarrow0$ to obtain
+\eqref{eq:ham}.
+
+Spatial translation by $a\in\Z^3$ pulls a test back along the reindexing
+$(z,i)\mapsto(z+a,i)$ modulo $N$. It permutes gauges and plaquettes,
+preserves product Haar measure and commutes with $T$. It fixes $\Omega$
+since the fixed line is simple and the translated positive wave function
+has positive overlap with $\psi$. The action extends isometrically,
+commutes with the time powers and has all of $N\Z^3$ in its kernel.
+If $a_l\ne0$ modulo $N$, take the square based at zero in directions
+$1,j$ with $j\in\{2,3\}$ and $j\ne l$. Its first link is absent
+from the translated square, since both candidate bases $a,a+b_j$
+retain the nonzero displacement in coordinate $l$. Varying the link separates the two trace
+functions, also at $N=2$. Full support detects the difference.
+
+For infinite dimension, vary a distinguished cycle link through two
+opposite phases. The unnormalized real trace takes the values
+$k-2+2\cos\theta$. An affine rescaling gives a continuous invariant
+coordinate onto $[0,1]$. Nonnegative tent functions on disjoint open
+subintervals give an orthonormal sequence $u_j$ after pullback and
+normalization. Full support ensures nonzero norms. For each fixed
+volume positivity of these functions gives
+\[
+ 0\le\pa{u_j}{Tu_j}
+ \le \norm{K/\lambda}_\infty\,|\pa{u_j}{[\id]}|^2
+ \longrightarrow 0
+\]
+by Bessel's inequality. Here $[\id]$ is the constant test.
+If all domain Rayleigh quotients were bounded above by $C$, the
+function $e^{2Cs}\norm{T_{\rm E}(s)v}^2$ would have nonnegative
+derivative for $s>0$, where the semigroup takes values in $\Dom H$.
+Comparison at zero and $1/2$ would give
+$\operatorname{Re}\pa v{T_{\rm E}(1)v}\ge e^{-C}\norm v^2$.
+This contradicts the preceding sequence in the isometric real embedding.
+Closedness of $H$ now excludes an everywhere-defined domain.
+\end{proof}
+
+If $\iota$ denotes the real embedding, its complex span is dense and
+$T_{\rm E}(n)\iota v=\iota(T^nv)$. In particular the matrix element
+between $\iota v_f$ and $\iota v_g$ at an integer time is exactly the
+framed integral \eqref{eq:pair}. Fractional times arise by operator
+interpolation. They introduce no additional Wilson links. The real-time
+group has derivative $-iU(s)Hv$ on $\Dom H$, with differentiability at
+zero characterizing that domain. These conclusions concern a discrete
+spatial lattice and do not entail relativistic locality.
+
+\section{A subsequential spatial limit}\label{sec:limit}
+We now hold $k$ and $\beta$ fixed and work on the space $\mathcal X$
+of positive spatial and temporal links on $\Z^3\times\Z$. At each
+$N$, first extend the framed path laws to a stationary two-sided time
+law. Read the resulting field periodically in space to obtain a probability
+$\omega_N$ on $\mathcal X$. This order lets all volumes act on a single
+space of continuous tests.
+
+The future half of a path includes the spatial slice at zero and the
+outgoing temporal layers from zero onwards. The reflected past includes
+that same slice. At depth $j\ge0$ it reads the spatial slice at $-j$
+and the inverse temporal link based at $-j-1$. Denote these restrictions
+by $w_+$ and $w_-$, and the forward shift on half paths by $\sigma$.
+For a law $\omega$ and continuous real half-space tests define
+\begin{align}
+ B_n(f,g)&=\EE_\omega[f(w_-)\,g(\sigma^n w_+)],\notag\\
+ b(f)&=\EE_\omega[f(w_+)],\qquad
+ C_n(f)=B_n(f,f)-b(f)^2.\label{eq:reflection}
+\end{align}
+
+\begin{thm}[Subsequential limit]\label{th:limit}
+For fixed $k\ge2$ and $0<\beta\le\beta_*$, some strictly increasing
+$\phi:\N\to\N$ gives $\omega_{\phi(i)+2}\Rightarrow\omega_\infty$.
+The limit is invariant under integer space and time translations. For
+this law $B_0$ is symmetric and for all such $f$ and $n\ge0$,
+\begin{equation}\label{eq:decay}
+ B_n(f,f)\ge0,\qquad 0\le C_n(f)\le 2^{-n} C_0(f).
+\end{equation}
+There is a dense real test map $j$ into a real Hilbert space, with
+$\Omega_\infty=j\id$, $\mathsf{Gap}(T_\infty,\Omega_\infty,1/2)$ and
+$\pa{jf}{T_\infty^n jg}=B_n(f,g)$. Spatial translations act isometrically,
+fix the vacuum and commute with the transfer. The spatial unit plaquette
+trace at the origin represents a vector outside the vacuum line.
+\end{thm}
+
+\begin{proof}
+\emph{Time windows.}
+At fixed $N$, integrating out an unused outer layer returns the Perron
+factor at the new endpoint. Reversal exchanges the two spatial arguments
+of a layer and inverts the frame, preserving its Haar measure and weight.
+Indeed $K(y,a^{-1}\cdot x)=K(x,a\cdot y)$ by symmetry and simultaneous
+gauge invariance. Fubini therefore moves the cut between past and future
+by one layer. It follows that the law on a window $[-l,r]$ is exactly
+\eqref{eq:path} with $l+r$ steps, read from the left endpoint. Its
+marginals agree on all smaller windows. Padding outside larger and larger
+windows by identities and using compactness of the space of probabilities
+gives the stationary time law with these marginals. Spatial reindexing
+preserves the whole weight including both Perron factors.
+
+\emph{The projection at a cut.}
+For a test using $m$ outgoing layers let $A_m f(x)$ integrate $f$ on
+that ray starting at $x$, with the product of $m$ normalized framed
+kernels $K/\lambda$ and the far factor $\psi$. Thus $A_m\id=\psi$.
+Write $P_{\GG}$ for averaging over vertex gauges on the initial slice,
+and $v=[P_{\GG} A_m f]$. The cut identities give
+\begin{equation}\label{eq:cut}
+ B_0(f,f)=\norm{A_m f}_2^2,\qquad
+ b(f)=\pa\Omega v,\qquad B_n(f,f)=\pa v{T^n v}\quad(n\ge1).
+\end{equation}
+For the last identity the first unobserved layer acts on an arbitrary
+boundary function $u$ by $T[P_{\GG}u]$. This follows by the same
+substitution as in \eqref{eq:frame}, now averaging $u(a^{-1}\cdot y)$
+over $a$. The resulting function is invariant, so the opposite
+boundary can also be averaged in the pairing. The layer used for
+averaging still contributes a full transfer step. At separation zero
+the mixed pairing is $\int A_m f\, A_m g\,d\mu$, which is symmetric.
+
+Gauge averaging preserves the vacuum mean and contracts the norm.
+Thus $0\le\norm v^2-b(f)^2\le C_0(f)$, and positivity and the power
+estimate on $\Omega^\perp$ give \eqref{eq:decay}. For general continuous
+tests, truncate both rays by padding. The tests converge pointwise
+and are uniformly bounded on the compact half-space, so the estimates
+pass to the limit. Periodic spatial reading preserves them.
+
+\emph{Spatial compactness.}
+The countable product $\mathcal X$ is compact metrizable. Its probability
+laws are sequentially compact for weak convergence. Apply this to
+$\omega_{i+2}$. The single resulting subsequence works for every continuous
+real function. Translated tests, the products in \eqref{eq:reflection} and
+their means are continuous in the required arguments, so invariance,
+symmetry and \eqref{eq:decay} pass to the same limit.
+
+\emph{Reconstruction.}
+Separate the null vectors of $B_0$ and complete, writing $jf$ for the
+class of $f$. Then $\norm{j\id}=1$ and $\pa{j\id}{jf}=b(f)$.
+Stationarity and time reflection give the shift identity
+$B_n(f\circ\sigma,g)=B_{n+1}(f,g)=B_n(f,g\circ\sigma)$.
+In particular
+\[
+ \norm{j(f\circ\sigma)}^2=B_2(f,f)
+ \le b(f)^2+\tfrac14 C_0(f)\le\norm{jf}^2 .
+\]
+The shift descends and extends to a symmetric contraction $T_\infty$.
+Its quadratic form on $jf$ is $B_1(f,f)\ge0$, and the shift identity
+iterates to the asserted matrix elements. Subtracting the fixed vacuum
+component gives
+$\norm{(T_\infty-P_{\Omega_\infty})jf}^2=C_2(f)
+\le\norm{jf}^2/4$. Density and \eqref{eq:package} give the transfer
+claim. Spatial translations preserve $B_0$, act on tests and commute
+with the forward shift, so they extend with the same properties.
+
+\emph{A surviving observable.}
+Let $U$ be the unit spatial plaquette at the origin and $p=h(U)$.
+Changing only its first link affects at most 49 one-layer scores, each by
+at most two. The kernel comparison factor $e^{98\beta}$ passes through
+the Perron equation to $\psi$, giving $e^{196\beta}$ for the slice
+density $\psi^2$. Multiplying that link on the left by $g$ changes $U$
+to $gU$ even at side two. Average this change over Haar $dg$, then use
+the density comparison and Haar invariance of the reference field. For
+every continuous $a\ge0$ on $\SU(k)$ one gets
+\[
+ \int a(g)\,dg\le e^{196\beta}\EE_{\omega_N}[a(U)].
+\]
+Use $a(g)=(h(g)-\EE_{\omega_N}p)^2$. The Haar mean of $h$ is zero for
+$k\ge2$, by averaging the defining representation, and $h(1)=1$.
+Full support and passage to the weak limit give
+\begin{equation}\label{eq:variance}
+ 0<\int h(g)^2\,dg\le e^{196\beta} C_0(p).
+\end{equation}
+This excludes $jp\in\R\Omega_\infty$.
+\end{proof}
+
+The proof applies to every weak subsequential limit of these laws. It
+establishes neither uniqueness nor a convergence rate in $N$. In
+particular \eqref{eq:variance} concerns time zero. It gives no strict
+lower bound on $C_n(p)$ for $n>0$. Zero modes of $T_\infty$ remain
+possible, so the finite-volume construction of a logarithmic Hamiltonian
+does not transfer automatically. The limit statement is discrete in time. A nonzero time-zero variance
+alone would also be compatible with independent Haar slices. The argument
+does not establish an interacting continuum limit or a conditional Gibbs
+specification for the infinite-volume measure.
+
+\section{Equivariant Peter-Weyl analysis}\label{sec:pw}
+The graph proof used real coordinates in \eqref{eq:moment}. A separate
+Lean development gives the harmonic analysis of the same single-link
+weight. It clarifies what diagonalizes under the kinetic convolution
+and why the spatial dressing still matters. None of the preceding gap
+estimates assumes a character expansion with positive coefficients.
+
+For this section let $K_0=\SU(k)$ with $k\ge1$ and Haar mass one.
+Choose one continuous irreducible unitary matrix representation
+$\rho_\chi$ of dimension $d_\chi$ for each distinct irreducible
+character $\chi$. Take
+\[
+ e^\chi_{ij}=\sqrt{d_\chi}\,(\rho_\chi)_{ij},\qquad
+ H_\chi=\operatorname{span}_{\C}\{e^\chi_{ij}\},\qquad
+ U_{a,b}f(g)=f(a^{-1}gb).
+\]
+We recall how the Peter-Weyl resolution~\cite{Peter} is realized here.
+Schur orthogonality makes the normalized entries orthonormal. The matrix
+coefficients of finite unitary representations form a unital conjugation
+closed algebra by tensor products and conjugate representations. It
+separates points by the defining representation. Stone-Weierstrass
+gives uniform density. Decomposing finite representations into irreducibles
+and changing bases preserves the coefficient span. Thus the chosen
+entries are total in Haar $L^2$. The orthonormal characters form a
+countable family by separability, since the finite matrix topology has
+a countable base. The resulting isometric isomorphism is
+\[
+ \mathcal U:L^2(K_0,\C)\longrightarrow\bigoplus_\chi H_\chi,
+ \qquad (\mathcal U f)_\chi=P_\chi f
+ =\sum_{i,j}\pa{e^\chi_{ij}}{f}e^\chi_{ij}.
+\]
+Each $H_\chi$ has dimension $d_\chi^2$. The complex inner product is
+linear in the second variable.
+
+\begin{thm}[Equivariance]\label{th:pw}
+For all $a,b\in K_0$, every $f\in L^2(K_0,\C)$ and every $\chi$,
+$(\mathcal U U_{a,b} f)_\chi=U_{a,b}(\mathcal U f)_\chi$ as ambient
+$L^2$ vectors.
+\end{thm}
+\begin{proof}
+Bi-invariance makes $U_{a,b}$ a surjective linear isometry. Matrix
+multiplication gives
+\[
+ U_{a,b}e^\chi_{ij}
+ =\sum_{p,q}\rho_\chi(a^{-1})_{ip}\rho_\chi(b)_{qj}e^\chi_{pq}.
+\]
+Each block is stable in both directions. Its orthogonal projection
+therefore commutes with the action, proving the coordinate identity.
+\end{proof}
+Individual entries may mix. Strong continuity follows by approximating
+an $L^2$ vector by continuous functions, for which continuity of the
+orbit map follows from compactness. Isometry makes the approximation
+uniform over the acting pair.
+
+\subsection{The sign and the dimension factor}
+For a continuous class function $f$ put
+$a_\chi(f)=\int f(g)\overline{\chi(g)}\,dg$.
+Conjugation averaging on each block gives $P_\chi f=a_\chi(f)\chi$.
+It also takes uniform matrix approximations of $f$ to uniform character
+approximations. Uniform limits of class functions are class functions,
+so their space is precisely the uniform closure of the character span.
+The particular orthogonal expansion of one weight is asserted in $L^2$.
+
+Let $W_\beta(g)=e^{\beta h(g)}$ and $Z_{\rm link}(u)=\int W_u(g)\,dg$.
+The formal library also uses $\exp(-\gamma\operatorname{Re}\Tr g)$,
+so the parameter substitution is $\gamma=-\beta/k$. No
+coupling-dependent scalar has been included in $W_\beta$.
+
+\begin{prop}[Wilson Plancherel identity]\label{th:plan}
+For all real $\beta,\gamma$ one has the unconditionally convergent identity
+\begin{equation}\label{eq:pw}
+ \sum_\chi a_\chi(W_\beta)\overline{a_\chi(W_\gamma)}
+ = Z_{\rm link}(\beta+\gamma).
+\end{equation}
+\end{prop}
+\begin{proof}
+Pair the orthogonal class-function expansion of $W_\beta$ with
+$W_\gamma$. The scalar series is absolutely summable by Cauchy-Schwarz
+on the coefficient sequences. The pointwise weight product is
+$W_{\beta+\gamma}$, giving the integral.
+\end{proof}
+
+For $\gamma=\beta$ this is Parseval. The characters have norm one.
+Convolution by a continuous central function has multiplier
+$a_\chi(f)/d_\chi$ on the entries in its block, by Schur orthogonality.
+With two continuous central kernels the corresponding formula is
+\[
+ \int f(x)g(x^{-1}z)\,dx
+ =\sum_\chi\frac{a_\chi(f)a_\chi(g)}{d_\chi}\chi(z).
+\]
+Thus a single kinetic link admits a block description. In
+\eqref{eq:kernel} the two multiplications by $D$ couple the spatial links
+and the physical tests are invariant under independent vertex gauges.
+The one-link diagonalization alone does not give the bound in
+Theorem~\ref{th:main}.
+
+\section{Verification and scope}\label{sec:verification}
+The formal statements use Lean 4.29.0-rc6 with a pinned Mathlib.
+The central declaration is \code{sun_3d_uniform_gap} in
+\code{YangMills.OS.SpatialGraph}. It returns a conjunction of
+\code{TransferGap} at rate $1/2$ and strict positivity of the projected
+norm. The numerical endpoint is the unfolding of \code{window 49}.
+The physical mass interpretation follows from monotonicity of the
+logarithm and, for the finite-volume Hamiltonian, from \eqref{eq:ham}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Source revision & Readouts & Subject of the focused axiom queries\\
+\midrule
+\code{e5fa08ad} & 125 & Spatial graphs and uniform decay\\
+\code{9af92b27} & 38 & Finite-volume spatial OS system\\
+\code{da662155} & 24 & Limit laws and discrete reconstruction\\
+\code{aa71a5d7} & 65 & Equivariant blocks and Wilson weights\\
+\bottomrule
+\end{tabular}
+\end{center}
+The accompanying declaration map records the exact revisions and
+digests. The 252 focused axiom readouts on compiled imports use only
+\code{propext}, \code{Classical.choice} and \code{Quot.sound} or a subset.
+These are dependency checks on existing build artifacts.
+The declarations in the table come from separate source revisions.
+The Peter-Weyl branch is independent of the graph proof.
+
+\lead{Exact arithmetic.}
+The accompanying Python program separately
+checks rational arithmetic and finite combinatorics. In the coordinate
+$z=e^{4\beta}$ the endpoint equation is $196(z-1)=1/2$. For
+$t=(z-1)/(z+1)$, truncating $2\sum_{j\ge0}t^{2j+1}/(2j+1)$ before
+$j=m$ leaves a remainder bounded by
+$2t^{2m+1}/((2m+1)(1-t^2))$ for $0<t<1$. This gives exact rational
+bounds on the logarithm.
+
+\lead{Independent finite controls.}
+For each of 1,105 graphs the verifier searches for a return walk after
+deleting one edge at a time. Independently, assign a bit to each vertex
+and flip an edge by the sum of its endpoint bits modulo two. If the orbit
+of the all-zero field has size $b$, the $2^{|E|}/b$ cosets count all gauge
+orbits. The verifier checks that this number exceeds one precisely in
+the cyclic cases. This binary test detects accidental identification of
+parallel links. The Lean proof of Theorem~\ref{th:cycle} works directly
+with $\SU(k)$.
+
+For the peeling check, fix $\delta$ and regard the two sides of
+\eqref{eq:charge} and \eqref{eq:connection} as functions of the individual
+activities. They are affine in each variable separately. On a given
+finite incidence pattern it therefore suffices to test the corners of
+$[0,\delta]^{|\mathcal A|}$. The verifier checks 112 corners across
+three patterns. A separate exact sum over two parallel binary links
+tests the sign cancellation with a nonconstant endpoint factor and
+compares the doubled sum with a covariance computed from a two by two
+table of loop signs. These tests cover finite models. The compact-group
+integrals and the estimates for arbitrary spatial size are proved in Lean.
+
+\lead{Limits of the result.}
+The window is sufficient and the mass bound need not be sharp.
+Spatial volume can grow with the spacing fixed. No periodic-time
+reconstruction, weak-coupling bound, continuum scaling limit or
+relativistic quantum field theory follows. In particular these results
+leave the Yang-Mills existence and mass gap problem of Jaffe and
+Witten~\cite{Clay} open.
+
+\begin{thebibliography}{9}
+\raggedright
+\small
+\setlength{\itemsep}{3pt}
+\bibitem{Wilson}
+K. G. Wilson, Confinement of quarks.
+\emph{Physical Review D} \textbf{10} (1974), 2445 to 2459.
+\doi{10.1103/PhysRevD.10.2445}.
+\bibitem{Luscher}
+M. Lüscher, Construction of a selfadjoint, strictly positive transfer matrix
+for Euclidean lattice gauge theories.
+\emph{Communications in Mathematical Physics} \textbf{54} (1977), 283 to 292.
+\doi{10.1007/BF01614090}.
+\bibitem{Seiler}
+K. Osterwalder and E. Seiler, Gauge field theories on a lattice.
+\emph{Annals of Physics} \textbf{110} (1978), 440 to 471.
+\doi{10.1016/0003-4916(78)90039-8}.
+\bibitem{Clay}
+A. Jaffe and E. Witten, \href{https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf}{Quantum Yang-Mills theory}.
+Clay Mathematics Institute, Millennium Prize Problems, official problem description.
+\bibitem{Gandolfi}
+A. Gandolfi, Random-cluster correlation inequalities for Gibbs fields (2018).
+\href{https://arxiv.org/abs/1804.04247}{arXiv 1804.04247}.
+\bibitem{Schrader}
+K. Osterwalder and R. Schrader, Axioms for Euclidean Green's functions.
+\emph{Communications in Mathematical Physics} \textbf{31} (1973), 83 to 112.
+\doi{10.1007/BF01645738}.
+\bibitem{Peter}
+F. Peter and H. Weyl, Die Vollständigkeit der primitiven Darstellungen
+einer geschlossenen kontinuierlichen Gruppe.
+\emph{Mathematische Annalen} \textbf{97} (1927), 737 to 755.
+\doi{10.1007/BF01447892}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,125 @@
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.continuousEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.toLp_continuousEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.matrixCoeff_mem_of_equiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.continuousEntry_dense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.countable_of_orthonormal_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_secondCountable_L2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sun_irreducibleCharacters_countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sun_peterWeylIndex_countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.continuousClassFunctions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sun_characterSpan_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sun_continuousEntry_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.exists_uniform_sum_of_mem_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sun_exists_uniform_matrix_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sun_exists_uniform_character_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.measurePreserving_leftRight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_ae' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightRepresentation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_toLp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.continuous_leftRightL2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_matrixCoeff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.peterWeylBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.finiteDimensional_peterWeylBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.orthonormal_blockEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.finrank_peterWeylBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_blockEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.leftRightL2_mem_block' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.map_peterWeylBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockProjection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockProjection_equivariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockProjection_eq_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockProjection_blockEntry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockProjection_eq_zero_of_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.orthogonalFamily_peterWeylBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.ContinuousUnitaryMatrixRep.blockProjection_character' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.sunHaarProb_blockProjection_equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_hasSum_blockProjection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_blockProjection_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_isHilbertSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunPeterWeylDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunPeterWeylDecomposition_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunPeterWeylDecomposition_equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunCharacterCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_plancherel_classL2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_parseval_classL2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_plancherel_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_parseval_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.normalizedWilsonClassWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.normalizedWilsonClassWeight_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.wilsonClassWeight_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_blockProjection_wilsonClassWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.sunHaarProb_plancherel_wilsonClassWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_parseval_wilsonClassWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_hasSum_normalizedWilsonClassWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.sunHaarProb_plancherel_normalizedWilsonClassWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.sunHaarProb_parseval_normalizedWilsonClassWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'YangMills.ClayCore.sunHaarProb_class_matrixCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_convolution_matrixCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_convolution_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_invInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_hasSum_convolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YangMills.ClayCore.sunHaarProb_hasSum_wilsonConvolution' depends on axioms: [propext, Classical.choice, Quot.sound]

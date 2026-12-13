@@ -1,0 +1,23 @@
+name: Verify Exact Arithmetic & Tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python3 -m pip install --upgrade pip pytest
+      - name: Run AST-enforced zero-float verifier & pytest
+        run: |
+          python3 -W error verify/verify_zero_float.py
+          python3 -O -W error verify/verify_zero_float.py
+          python3 -W error -m pytest -q verify/tests

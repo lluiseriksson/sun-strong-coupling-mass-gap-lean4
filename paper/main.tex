@@ -76,7 +76,7 @@ for $\boldsymbol{\SU(k)}$ lattice Yang-Mills theory in Lean 4\par}
 \vspace{3mm}
 \noindent{\large Lluís Eriksson}\\[2pt]
 {\small Independent Researcher, Östersund, Sweden\;\textperiodcentered\;\texttt{editor@airr.science}}\\[1pt]
-{\footnotesize Verification package, Lean~4 oracle logs, and exact certificates (MIT, \texttt{v1.0.0}): \url{https://github.com/lluiseriksson/sun-strong-coupling-mass-gap-lean4}}\par
+{\footnotesize Verification package, Lean~4 oracle logs, and exact certificates (MIT, \texttt{v1.0.1}): \url{https://github.com/lluiseriksson/sun-strong-coupling-mass-gap-lean4}}\par
 \vspace{4mm}
 \noindent{\sffamily\bfseries\color{sea}Abstract}\enspace
 In $3+1$ dimensions the normalized Wilson transfer on a periodic spatial
@@ -126,8 +126,15 @@ analyticity of the strong-coupling infinite-volume limit, and obtained
 Wilson's confinement bound. Their strong-coupling analysis is the
 historical foundation for the lattice mass gap considered here. Our
 contribution is a machine-checked proof with an explicit sufficient
-window, an operator estimate on the completed space and a graph criterion
-for nontrivial fluctuations. We make no priority claim for the physical
+window $\beta\le\beta_*=\frac14\log(393/392)\approx 6.37\times 10^{-4}$,
+an operator estimate on the completed space, and a graph criterion for
+nontrivial fluctuations. Quantitatively, our window $\beta_*$ is orders of
+magnitude smaller than classical cluster-expansion radii and the uniform
+gap floor $m_N\ge\log 2$ does not track the physical strong-coupling growth
+$m(\beta)\sim\log(1/\beta)$; likewise, our subsequential limit in
+Theorem~\ref{th:limit} is strictly weaker than the unique analytic
+infinite-volume limit with exponential clustering proved by Osterwalder
+and Seiler in the same regime. We make no priority claim for the physical
 phenomenon. Weak coupling and the continuum limit remain open here.
 The Clay Millennium Problem on $\R^4$ remains open~\cite{Clay}.
 
@@ -882,10 +889,13 @@ with the forward shift, so they extend with the same properties.
 
 \emph{A surviving observable.}
 Let $U$ be the unit spatial plaquette at the origin and $p=h(U)$.
-Changing only its first link affects at most 49 one-layer scores, each by
-at most two. The kernel comparison factor $e^{98\beta}$ passes through
-the Perron equation to $\psi$, giving $e^{196\beta}$ for the slice
-density $\psi^2$. Multiplying that link on the left by $g$ changes $U$
+In the Lean development this step reuses the conservative one-layer load
+bound $L=49$ (the exact $3$-torus incidence is much smaller, with a single
+spatial link lying in four spatial plaquettes and one temporal plaquette),
+bounding the change in the one-layer action by $2L\beta=98\beta$. This
+conservative kernel comparison factor $e^{98\beta}$ passes through the
+Perron equation to $\psi$, giving $e^{196\beta}$ for the slice density
+$\psi^2$. Multiplying that link on the left by $g$ changes $U$
 to $gU$ even at side two. Average this change over Haar $dg$, then use
 the density comparison and Haar invariance of the reference field. For
 every continuous $a\ge0$ on $\SU(k)$ one gets
@@ -1029,12 +1039,35 @@ Source revision & Readouts & Subject of the focused axiom queries\\
 \bottomrule
 \end{tabular}
 \end{center}
-The accompanying declaration map records the exact revisions and
-digests. The 252 focused axiom readouts on compiled imports use only
-\code{propext}, \code{Classical.choice} and \code{Quot.sound} or a subset.
-These are dependency checks on existing build artifacts.
-The declarations in the table come from separate source revisions.
-The Peter-Weyl branch is independent of the graph proof.
+The public companion repository (MIT, \texttt{v1.0.1}, \url{https://github.com/lluiseriksson/sun-strong-coupling-mass-gap-lean4})
+contains the declaration map, exact source revisions, SHA-256 digests, all
+four focused axiom oracle logs and the \code{leanchecker -v} kernel-replay log, and the exact zero-float test suite. All
+252 focused axiom readouts use only \code{propext}, \code{Classical.choice}
+and \code{Quot.sound} (249 readouts) or \code{propext}, \code{Quot.sound}
+(3 readouts), with zero \code{sorry}, \code{admit}, or custom axioms, and
+all 14 core theorem modules were independently kernel-replayed with
+\code{leanchecker -v}. The declarations in the table reside across four
+pinned source revisions (the Peter-Weyl branch is independent of the
+spatial-graph chain) rather than a single merged commit. For direct
+correspondence checking, summary Lean~4 signatures of the four headline spatial-graph theorems (complete verbatim declarations and definitions appear in the pinned commits and declaration map) are:
+\begin{quote}\footnotesize\ttfamily\raggedright
+theorem sun\_3d\_uniform\_gap (hk : 2 <= k) (hb : 0 < beta) (hw : beta <= window 49) :\\
+\quad forall N : Nat, forall [NeZero N], 2 <= N ->\\
+\quad TransferGap ((torus 3 N).transfer k hb.le) ((torus 3 N).vacuum k hb.le) (1/2) /\\
+\quad 0 < ||projectedTransfer ((torus 3 N).transfer k hb.le) ((torus 3 N).vacuum k hb.le)||\\[4pt]
+theorem projected\_pos\_iff (hk : 2 <= k) (hb : 0 < beta) :\\
+\quad 0 < ||projectedTransfer (G.transfer k hb.le) (G.vacuum k hb.le)|| <-> G.HasCycle\\[4pt]
+theorem sun\_3d\_spatial\_os \{k : \(\mathbb{N}\)\} [NeZero k] \{beta : \(\mathbb{R}\)\}\\
+\quad (hk : 2 <= k) (hb : 0 < beta) (hw : beta <= Real.log (393/392) / 4) :\\
+\quad 0 < Real.log 2 /\ forall N [NeZero N] (hN : 2 <= N), TransferGap ... (1/2) /\\
+\quad 0 < ||projectedTransfer ...|| /\ not FiniteDimensional R ((torus 3 N).Hilbert k) /\\
+\quad translation\_kernel /\ SpatialMassGap (Torus.spatialOS hk hb hw hN) (Real.log 2)\\[4pt]
+theorem sun\_3d\_thermo\_limit \{k : \(\mathbb{N}\)\} [NeZero k] \{beta : \(\mathbb{R}\)\}\\
+\quad (hk : 2 <= k) (hb : 0 < beta) (hw : beta <= Real.log (393/392) / 4) :\\
+\quad 0 < Real.log 2 /\ exists (phi : N -> N) (mu : ProbabilityMeasure (Thermo.Config k)),\\
+\quad Limit hb phi mu /\ SpatialTransfer mu /\ forall f n, 0 <= reflected mu f f n /\\
+\quad |connected mu f n| <= connected mu f 0 * Real.exp (-(Real.log 2) * n)
+\end{quote}
 
 \lead{Exact arithmetic.}
 The accompanying Python program separately
